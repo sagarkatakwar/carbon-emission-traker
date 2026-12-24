@@ -4,14 +4,13 @@ A web page that charts soil moisture and light level from a plant sensor, and wa
 
 **Demo mode: simulated data, original hardware is no longer connected.**
 
+![Pipeline: a soil probe and a light sensor feed an ESP32, which sends four fields to ThingSpeak. The web page turns them into two charts, a warning and a water estimate. Demo mode replaces the hardware.](docs/pipeline.svg)
+
+*Figure 1. From the plant to the page. The top left part is the original hardware, which is no longer connected. Demo mode sends simulated data down the same path.*
+
 ![Dashboard in demo mode, with one chart for soil moisture and one for light. A yellow bar at the top says the data is simulated.](docs/demo.png)
 
 ## How it works
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-dark.svg">
-  <img src="docs/diagram-light.svg" width="100%" alt="An FC-28 soil probe and an LDR connect to an ESP32. The ESP32 uploads to ThingSpeak, and this web page reads it.">
-</picture>
 
 The page only reads ThingSpeak. The ESP32 did the warning logic and uploaded the result:
 
