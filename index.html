@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Carbon Footprint Tracker</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>🌍 Carbon Footprint Tracker</header>
+  <div class="demo-banner" id="demoBanner" hidden>
+    Demo mode: simulated data, original hardware is no longer connected.
+    <small>Time is sped up: each new point is 30 simulated minutes.</small>
+  </div>
   <div class="clock" id="clock">
     <span class="clock-time">🕒 12:45:32 PM</span>
     <span class="clock-day">Monday</span>
@@ -17,7 +21,7 @@
   </div>
 
   <div class="hero">
-    Realtime monitoring of soil moisture, ambient light, and weather data – helping you understand environmental impact and sustainability from the ground up.
+    Realtime monitoring of soil moisture and ambient light – helping you understand environmental impact and sustainability from the ground up.
   </div>
 
   <div class="impact-card">
@@ -52,17 +56,20 @@
   </div>
 
   <div class="impact-card" id="carbonCard">
-    <div class="eco-header">🌎 Your Impact: Carbon Emissions Reduced</div>
+    <div class="eco-header">🌎 Cost of Overwatering</div>
     <p>
-      You've avoided wasting approximately <span class="highlight" id="litersSaved">0</span> liters of water.
+      Overwatering detected <span class="highlight" id="overwaterEvents">0</span> time(s) in the readings loaded so far.
     </p>
     <p>
-      That's roughly <span class="highlight" id="co2Saved">0.00</span> kg of CO₂ emissions saved so far! 💚
+      At an assumed 1 litre each, that is <span class="highlight" id="litresWasted">0</span> litre(s) of water and about
+      <span class="highlight" id="co2Wasted">0.00</span> g of CO₂ from supplying it.
     </p>
-    <p><em>Keep growing green habits. Every drop matters!</em></p>
   </div>
 
   <footer>Made By Data Dynamos for Prototype Hackathon 2.0 | Powered by ThingSpeak</footer>
+  <!-- config.js is optional and not in the repo; without it the page runs in demo mode -->
+  <script src="config.js"></script>
+  <script src="simulator.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -17,14 +17,42 @@ window.addEventListener('DOMContentLoaded', () => {
   setInterval(updateClock, 1000);
 });
 
-const apiURL = 'https://api.thingspeak.com/channels/2921362/feeds.json?api_key=GGQFKSK9TDDNO1JX&results=20';
+// No config.js means demo mode. See config.example.js.
+const CONFIG = window.CONFIG || { DEMO_MODE: true };
+const DEMO_MODE = CONFIG.DEMO_MODE;
+const REFRESH_MS = DEMO_MODE ? 3000 : 30000;
+
+// Assumptions behind the water and CO2 numbers.
+const LITRES_PER_OVERWATERING = 1;
+const KG_CO2_PER_LITRE = 0.298 / 1000; // 0.298 kg per cubic metre. TODO: ask Sagar for the source
+
+let soilChart = null;
+let lightChart = null;
 let totalOverWaterEvents = 0;
+let lastEntryId = 0;
+let wasOverWatered = false;
+
+const simulator = DEMO_MODE ? createSimulator() : null;
+
+// The only place that knows where the readings come from.
+async function getFeeds() {
+  if (DEMO_MODE) return simulator.read().feeds;
+
+  const key = CONFIG.READ_API_KEY ? `&api_key=${CONFIG.READ_API_KEY}` : '';
+  const response = await fetch(`https://api.thingspeak.com/channels/${CONFIG.CHANNEL_ID}/feeds.json?results=20${key}`);
+  if (!response.ok) throw new Error(`ThingSpeak returned ${response.status}`);
+  return (await response.json()).feeds;
+}
+
+// A missing reading becomes a gap in the chart, not a false 0%.
+function toReading(value) {
+  const number = parseFloat(value);
+  return Number.isNaN(number) ? null : number;
+}
 
 async function fetchSensorData() {
   try {
-    const response = await fetch(apiURL);
-    const data = await response.json();
-    const feeds = data.feeds;
+    const feeds = await getFeeds();
 
     const timestamps = [];
     const soilData = [];
@@ -37,8 +65,8 @@ async function fetchSensorData() {
       const dateObj = new Date(feed.created_at);
       const timestamp = `${dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${dateObj.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: true })}`;
       timestamps.push(timestamp);
-      soilData.push(parseFloat(feed.field1) || 0);
-      lightData.push(parseFloat(feed.field2) || 0);
+      soilData.push(toReading(feed.field1));
+      lightData.push(toReading(feed.field2));
     });
 
     if (feeds.length > 0) {
@@ -49,16 +77,27 @@ async function fetchSensorData() {
 
     updateCharts(timestamps, soilData, lightData);
     updateWarnings(latestLightWarning, latestOverWaterWarning);
+    updateImpactStats(feeds);
   } catch (error) {
     console.error('Error fetching data:', error);
+    const warningBox = document.getElementById('warningBox');
+    warningBox.style.display = 'block';
+    warningBox.textContent = 'Could not load sensor data. Check the channel ID and key in config.js.';
   }
 }
 
 function updateCharts(timestamps, soilData, lightData) {
+  // Chart.js allows one chart per canvas, so later refreshes reuse it.
+  if (soilChart) {
+    refreshChart(soilChart, timestamps, soilData);
+    refreshChart(lightChart, timestamps, lightData);
+    return;
+  }
+
   const soilCtx = document.getElementById('soilChart').getContext('2d');
   const lightCtx = document.getElementById('lightChart').getContext('2d');
 
-  new Chart(soilCtx, {
+  soilChart = new Chart(soilCtx, {
     type: 'line',
     data: {
       labels: timestamps,
@@ -74,7 +113,7 @@ function updateCharts(timestamps, soilData, lightData) {
     options: chartOptions()
   });
 
-  new Chart(lightCtx, {
+  lightChart = new Chart(lightCtx, {
     type: 'line',
     data: {
       labels: timestamps,
@@ -91,9 +130,16 @@ function updateCharts(timestamps, soilData, lightData) {
   });
 }
 
+function refreshChart(chart, timestamps, values) {
+  chart.data.labels = timestamps;
+  chart.data.datasets[0].data = values;
+  chart.update();
+}
+
 function chartOptions() {
   return {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         labels: {
@@ -111,6 +157,8 @@ function chartOptions() {
         }
       },
       y: {
+        min: 0,
+        max: 100,
         ticks: {
           color: '#fff'
         },
@@ -134,20 +182,26 @@ function updateWarnings(lightWarning, overWaterWarning) {
   } else {
     warningBox.style.display = 'none';
   }
-
-  updateImpactStats(overWaterWarning);
 }
 
-function updateImpactStats(eventDetected) {
-  if (eventDetected) {
-    totalOverWaterEvents++;
-  }
-  const litersSaved = totalOverWaterEvents * 1;
-  const co2Saved = litersSaved * 0.298;
+// Count each overwatering once, when the flag turns on, instead of on every refresh.
+function updateImpactStats(feeds) {
+  feeds.forEach(feed => {
+    if (feed.entry_id <= lastEntryId) return;
+    const isOverWatered = parseInt(feed.field4) === 1;
+    if (isOverWatered && !wasOverWatered) totalOverWaterEvents++;
+    wasOverWatered = isOverWatered;
+    lastEntryId = feed.entry_id;
+  });
 
-  document.getElementById('litersSaved').innerText = litersSaved;
-  document.getElementById('co2Saved').innerText = co2Saved.toFixed(2);
+  const litresWasted = totalOverWaterEvents * LITRES_PER_OVERWATERING;
+  const gramsCo2 = litresWasted * KG_CO2_PER_LITRE * 1000;
+
+  document.getElementById('overwaterEvents').innerText = totalOverWaterEvents;
+  document.getElementById('litresWasted').innerText = litresWasted;
+  document.getElementById('co2Wasted').innerText = gramsCo2.toFixed(2);
 }
 
+document.getElementById('demoBanner').hidden = !DEMO_MODE;
 fetchSensorData();
-setInterval(fetchSensorData, 30000);
+setInterval(fetchSensorData, REFRESH_MS);
