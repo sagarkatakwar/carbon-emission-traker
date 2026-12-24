@@ -9,10 +9,10 @@ A web page that charts soil moisture and light level from a plant sensor, and wa
 ## How it works
 
 ```
-soil sensor + LDR  ->  board  ->  ThingSpeak channel  ->  this page
+FC-28 soil sensor + LDR  ->  ESP32  ->  ThingSpeak channel  ->  this page
 ```
 
-The page only reads ThingSpeak. The board did the warning logic and uploaded the result:
+The page only reads ThingSpeak. The ESP32 did the warning logic and uploaded the result:
 
 | ThingSpeak field | Meaning |
 |---|---|
@@ -23,13 +23,13 @@ The page only reads ThingSpeak. The board did the warning logic and uploaded the
 
 ## Hardware
 
-The firmware was never uploaded here, so I still need to fill this in.
+| Part | What we used |
+|---|---|
+| Board | ESP32 |
+| Soil moisture | [FC-28](https://makerbazar.in/products/soil-moisture-sensor), a resistive two-probe sensor with an LM393 comparator board |
+| Light | LDR |
 
-| Part | Model | Pin |
-|---|---|---|
-| Board | TODO: ask Sagar | |
-| Soil moisture sensor | TODO: ask Sagar | TODO: ask Sagar |
-| LDR | TODO: ask Sagar | TODO: ask Sagar |
+I no longer have the firmware, the pin numbers or a photo of the device. This repo is only the web page.
 
 ## Run it
 
@@ -50,10 +50,11 @@ The demo warns above 85% light and 80% moisture. I picked those limits for the d
 ## Limitations
 
 - Not tested on hardware since the 2026 cleanup.
+- The FC-28 passes current through bare metal probes, so they corrode in wet soil. I would use a capacitive sensor next time.
 - The water cost assumes 1 litre per overwatering. Nothing measures it.
-- The CO2 figure uses 0.298 kg per cubic metre of water. TODO: ask Sagar for the source.
+- The CO2 figure uses 0.298 kg per cubic metre of water. I no longer have the source for that number. It is inside the 0.149 to 0.344 range of the UK government factors for [water supply](https://www.climatiq.io/data/emission-factor/60a84a02-89eb-473c-94bf-3dde9b6b5364), but those are not for India.
 - The original page used 0.298 kg per *litre* and counted overwatering as water *saved*. Both were mistakes and are fixed.
 
 ## Credits
 
-Team Data Dynamos. TODO: ask Sagar for teammates' names and who did what.
+This was a team project by Data Dynamos, not my work alone.

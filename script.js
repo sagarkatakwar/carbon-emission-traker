@@ -24,7 +24,7 @@ const REFRESH_MS = DEMO_MODE ? 3000 : 30000;
 
 // Assumptions behind the water and CO2 numbers.
 const LITRES_PER_OVERWATERING = 1;
-const KG_CO2_PER_LITRE = 0.298 / 1000; // 0.298 kg per cubic metre. TODO: ask Sagar for the source
+const KG_CO2_PER_LITRE = 0.298 / 1000; // 0.298 kg per cubic metre. Original source not kept, see README
 
 let soilChart = null;
 let lightChart = null;
