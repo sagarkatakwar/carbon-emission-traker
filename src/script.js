@@ -17,7 +17,7 @@ window.addEventListener('DOMContentLoaded', () => {
   setInterval(updateClock, 1000);
 });
 
-// No config.js means demo mode. See config.example.js.
+// No configs/config.js means demo mode. See configs/config.example.js.
 const CONFIG = window.CONFIG || { DEMO_MODE: true };
 const DEMO_MODE = CONFIG.DEMO_MODE;
 const REFRESH_MS = DEMO_MODE ? 3000 : 30000;
@@ -82,7 +82,7 @@ async function fetchSensorData() {
     console.error('Error fetching data:', error);
     const warningBox = document.getElementById('warningBox');
     warningBox.style.display = 'block';
-    warningBox.textContent = 'Could not load sensor data. Check the channel ID and key in config.js.';
+    warningBox.textContent = 'Could not load sensor data. Check the channel ID and key in configs/config.js.';
   }
 }
 
