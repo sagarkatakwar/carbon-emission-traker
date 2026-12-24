@@ -8,9 +8,10 @@ A web page that charts soil moisture and light level from a plant sensor, and wa
 
 ## How it works
 
-```
-FC-28 soil sensor + LDR  ->  ESP32  ->  ThingSpeak channel  ->  this page
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-dark.svg">
+  <img src="docs/diagram-light.svg" width="100%" alt="An FC-28 soil probe and an LDR connect to an ESP32. The ESP32 uploads to ThingSpeak, and this web page reads it.">
+</picture>
 
 The page only reads ThingSpeak. The ESP32 did the warning logic and uploaded the result:
 
