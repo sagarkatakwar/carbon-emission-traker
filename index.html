@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Carbon Footprint Tracker</title>
+  <title>Soil and light dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="src/style.css" />
 </head>
 <body>
-  <header>🌍 Carbon Footprint Tracker</header>
+  <header>Soil and light dashboard</header>
   <div class="demo-banner" id="demoBanner" hidden>
     Demo mode: simulated data, original hardware is no longer connected.
     <small>Time is sped up: each new point is 30 simulated minutes.</small>
@@ -25,7 +25,7 @@
   </div>
 
   <div class="impact-card">
-    <div class="eco-header">🌿 Smart Sustainability</div>
+    <div class="eco-header">Smart Sustainability</div>
     <p>
       Our smart device uses a <strong>soil moisture sensor</strong> and an <strong>LDR (light sensor)</strong> to promote eco-friendly habits.
       By tracking when plants actually need water, we <span class="highlight">avoid unnecessary watering</span>,
@@ -66,10 +66,10 @@
     </p>
   </div>
 
-  <footer>Made By Data Dynamos for Prototype Hackathon 2.0 | Powered by ThingSpeak</footer>
+  <footer>Team project for Prototype Hackathon 2.0, April 2025. Uses the ThingSpeak data format.</footer>
   <!-- config.js is optional and not in the repo; without it the page runs in demo mode -->
-  <script src="config.js"></script>
-  <script src="simulator.js"></script>
-  <script src="script.js"></script>
+  <script src="configs/config.js"></script>
+  <script src="src/simulator.js"></script>
+  <script src="src/script.js"></script>
 </body>
 </html>
