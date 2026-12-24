@@ -180,3 +180,31 @@ canvas {
   width: 100% !important;
   height: 100% !important;
 }
+
+.demo-banner {
+  background-color: #ffc107;
+  color: #121212;
+  padding: 10px 20px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.demo-banner small {
+  display: block;
+  font-weight: 400;
+}
+
+/* Leave room for the title above the canvas. */
+.chart-container {
+  box-sizing: border-box;
+  padding-bottom: 50px;
+}
+
+/* The fixed clock covered the page title on narrow screens. */
+@media (max-width: 1100px) {
+  .clock {
+    position: static;
+    margin: 15px auto 0;
+    width: fit-content;
+  }
+}
